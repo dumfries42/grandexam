@@ -1,0 +1,11 @@
+{
+  "name": "grandparent-exam",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check functions/api/submit.js && node --check functions/api/leaderboard.js",
+    "test": "npm run check && node --test tests/api.test.mjs",
+    "deploy": "wrangler pages deploy . --project-name=grandparent-exam --branch=main"
+  }
+}

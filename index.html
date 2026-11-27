@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2026 全国金牌祖辈育儿摸底大联考</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --paper-bg: #F7F1E1;
+      --paper-dark: #EDE2C8;
+      --exam-red: #B91C1C;
+      --exam-red-deep: #8C1313;
+      --exam-gold: #D97706;
+      --ink-dark: #1C1917;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      background-color: #E5DAC2;
+      color: var(--ink-dark);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      font-size: 20px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .font-serif-cn {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
+    }
+
+    /* 复古牛皮纸考卷底纹 */
+    .paper-sheet {
+      background-color: var(--paper-bg);
+      background-image:
+        radial-gradient(rgba(180, 145, 95, 0.12) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255, 252, 244, 0.65) 0%, rgba(238, 226, 198, 0.35) 100%);
+      background-size: 22px 22px, 100% 100%;
+    }
+
+    /* 复古双线考卷边框 */
+    .exam-frame {
+      border: 3px solid var(--exam-red);
+      box-shadow: inset 0 0 0 3px var(--paper-bg), inset 0 0 0 5px var(--exam-red), 0 10px 24px rgba(92, 52, 16, 0.14);
+    }
+
+    /* 绝密红章 */
+    .secret-badge {
+      display: inline-block;
+      border: 2.5px solid var(--exam-red);
+      color: var(--exam-red);
+      padding: 1px 10px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      transform: rotate(-4deg);
+      background: rgba(185, 28, 28, 0.06);
+      border-radius: 4px;
+      line-height: 1.3;
+    }
+
+    /* 红色印章主按钮 */
+    .seal-btn {
+      background: linear-gradient(180deg, #DC2626 0%, #B91C1C 58%, #991B1B 100%);
+      color: #FFFBEB;
+      border: 2px solid #F59E0B;
+      box-shadow: 0 5px 0 #7F1D1D, 0 8px 18px rgba(153, 27, 27, 0.3);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .seal-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #7F1D1D, 0 4px 10px rgba(153, 27, 27, 0.22);
+    }
+
+    .green-btn {
+      background: linear-gradient(180deg, #16A34A 0%, #15803D 100%);
+      color: #FFFFFF;
+      border: 2px solid #86EFAC;
+      box-shadow: 0 5px 0 #14532D, 0 8px 16px rgba(21, 128, 61, 0.25);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .green-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #14532D;
+    }
+
+    /* 选项卡片 */
+    .option-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .option-card:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+    .option-correct-highlight {
+      border-color: #15803D !important;
+      background-color: #DCFCE7 !important;
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.28) !important;
+    }
+    .option-wrong-dim {
+      opacity: 0.58;
+    }
+
+    /* 屏幕切换动画 */
+    .screen {
+      display: none;
+      animation: fadeSlideIn 0.28s ease-out;
+    }
+    .screen.active {
+      display: flex;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 阅卷打勾动画 */
+    .check-mark {
+      opacity: 0;
+      transform: scale(2.2) rotate(-12deg);
+      transition: opacity 0.18s ease-out, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .check-mark.stamped {
+      opacity: 1;
+      transform: scale(1) rotate(-6deg);
+    }
+
+    /* 毕业大印章下落动画 */
+    .grad-stamp {
+      opacity: 0;
+      transform: scale(3) rotate(-18deg);
+      transition: opacity 0.2s ease-out, transform 0.32s cubic-bezier(0.18, 0.89, 0.32, 1.2);
+      background-color: rgba(255, 253, 247, 0.96);
+    }
+    .grad-stamp.stamped {
+      opacity: 1;
+      transform: scale(1) rotate(-10deg);
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-4px, 3px); }
+      40% { transform: translate(4px, -3px); }
+      60% { transform: translate(-3px, 2px); }
+      80% { transform: translate(2px, -2px); }
+    }
+    .shake-now {
+      animation: screenShake 0.28s ease-in-out;
+    }
+
+    /* ==================== 荣誉聘书红本（专门针对 html2canvas 零偏移优化） ==================== */
+    .cert-red-bg {
+      background: linear-gradient(160deg, #C81E1E 0%, #A91515 50%, #7F1111 100%);
+      border: 4px solid #F59E0B;
+      box-shadow: inset 0 0 0 4px #8C1313, inset 0 0 0 6px #FDE68A;
+    }
+    .cert-inner-paper {
+      background-color: #FFFBF0;
+      border: 2px solid #F59E0B;
+    }
+    /* 证书内联文字块统一使用稳定 block/inline-block 盒模型，避免 html2canvas flex 偏移 */
+    .cert-score-box {
+      display: inline-block;
+      background-color: #FEF2F2;
+      border: 2px solid #DC2626;
+      border-radius: 12px;
+      padding: 3px 18px 10px 18px;
+      line-height: 1.3;
+    }
+    .cert-medal-pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 3px 10px 8px 10px;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    /* 纯 CSS 红色圆形公章（100% 兼容 html2canvas，不丢字不偏移） */
+    .cert-official-seal {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      border: 3px solid rgba(185, 28, 28, 0.82);
+      box-shadow: inset 0 0 0 2px rgba(255, 251, 240, 0.7), inset 0 0 0 3.5px rgba(185, 28, 28, 0.72);
+      color: rgba(185, 28, 28, 0.85);
+      text-align: center;
+      transform: rotate(-14deg);
+      background: rgba(255, 251, 240, 0.25);
+      pointer-events: none;
+    }
+
+    /* 允许手机端长按保存生成的图片 */
+    #cert-rendered-img {
+      -webkit-touch-callout: default;
+      user-select: auto;
+      -webkit-user-select: auto;
+    }
+
+    /* Toast 提示（高对比度深墨底 + 顶部悬浮，绝不遮挡底部按钮） */
+    #toast {
+      background-color: rgba(24, 24, 27, 0.95);
+      color: #FFFFFF;
+      border: 2px solid #F59E0B;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center">
+  <main id="app-shell" class="w-full max-w-[430px] min-h-screen paper-sheet shadow-2xl relative flex flex-col">
+
+    <!-- ==================== 第 1 屏：复古试卷封面 ==================== -->
+    <section id="screen-cover" class="screen active flex-col flex-1 p-3.5">
+      <div class="exam-frame rounded-xl p-4 sm:p-5 flex-1 flex flex-col bg-[#F7F1E1] relative">
+        <!-- 顶部考卷编号 -->
+        <div class="flex items-center justify-between text-[14px] text-[#78350F] border-b-2 border-dashed border-[#B91C1C]/40 pb-2 mb-3.5">
+          <span class="font-bold">考卷号：2026-JP-001</span>
+          <span class="font-bold">满分：100 分</span>
+        </div>
+
+        <!-- 标题区 -->
+        <div class="text-center">
+          <div class="flex items-center justify-center gap-2 mb-1.5">
+            <span class="secret-badge font-serif-cn text-[15px]">绝密</span>
+            <span class="font-serif-cn text-[17px] font-black text-[#B91C1C] tracking-wider whitespace-nowrap">
+              2026 全国统一带娃联考
+            </span>
+          </div>
+          <h1 class="font-serif-cn text-[24px] font-black text-[#991B1B] leading-snug tracking-wide">
+            全国金牌爷爷奶奶<br />“上岗资格”摸底大联考
+          </h1>
+          <p class="text-[17px] text-[#57534E] font-medium mt-1">
+            共 8 道题 · 带语音朗读 · 轻松拿红本证书
+          </p>
+
+          <!-- 动态出题人条幅（URL ?from= 参数存在时显示） -->
+          <div id="inviter-banner" class="hidden mt-2.5 bg-[#FEF3C7] border-2 border-[#D97706] rounded-xl px-3 py-1.5 text-[#92400E] text-[18px] font-bold shadow-sm">
+            💌 出题人：<span id="inviter-name-text" class="text-[#B91C1C] underline decoration-[#D97706] underline-offset-4"></span> 诚邀您作答
+          </div>
+
+          <!-- 实时参考统计条（有记录时自动显示，点击可看光荣榜） -->
+          <button
+            type="button"
+            id="cover-stats-btn"
+            onclick="openLeaderboardModal()"
+            class="hidden mt-2 w-full bg-[#FFFBF0] border-2 border-[#D97706]/60 rounded-xl px-3 py-1.5 text-[16px] font-bold text-[#92400E] flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition"
+          >
+            <span>🏆 已有 <strong id="cover-total-count" class="text-[#B91C1C] text-[18px]">0</strong> 位长辈参考 · 查看光荣榜 ›</span>
+          </button>
+        </div>
+
+        <!-- 身份与称呼表单 -->
+        <div class="mt-3 space-y-3">
+          <!-- 身份大卡片切换 -->
+          <div>
+            <div class="text-[18px] font-bold text-[#44403C] mb-1.5 flex items-center gap-2">
+              <span class="inline-block w-2 h-5 bg-[#B91C1C] rounded-sm"></span>
+              第一步：请选择您的身份
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                id="role-grandma"
+                onclick="selectRole('grandma')"
+                class="min-h-[78px] rounded-xl px-2 py-2 border-[3px] flex flex-col items-center justify-center gap-1 transition-all cursor-pointer bg-[#FEF2F2] border-[#B91C1C] shadow-md"
+                aria-pressed="true"
+              >
+                <span class="text-[28px] leading-none">👵</span>
+                <span class="text-[20px] font-black text-[#991B1B] whitespace-nowrap">奶奶 / 外婆</span>
+              </button>
+              <button
+                type="button"
+                id="role-grandpa"
+                onclick="selectRole('grandpa')"
+                class="min-h-[78px] rounded-xl px-2 py-2 border-[3px] flex flex-col items-center justify-center gap-1 transition-all cursor-pointer bg-white border-[#D6C7A9]"
+                aria-pressed="false"
+              >
+                <span class="text-[28px] leading-none">👴</span>
+                <span class="text-[20px] font-black text-[#44403C] whitespace-nowrap">爷爷 / 外公</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 昵称输入框 + 快捷改姓氏 -->
+          <div>
+            <label for="nickname-input" class="text-[18px] font-bold text-[#44403C] mb-1.5 flex items-center gap-2">
+              <span class="inline-block w-2 h-5 bg-[#B91C1C] rounded-sm"></span>
+              第二步：确认准考证姓名（印在证书上）
+            </label>
+            <input
+              id="nickname-input"
+              type="text"
+              maxlength="10"
+              value="王奶奶"
+              placeholder="请输入称呼，如：王奶奶"
+              class="w-full h-[52px] px-4 rounded-xl bg-white border-[3px] border-[#D97706] text-[22px] font-bold text-[#1C1917] focus:outline-none focus:border-[#B91C1C] shadow-inner"
+            />
+            <!-- 一键换姓氏（5列2行整齐排布） -->
+            <div class="mt-2">
+              <div class="text-[15px] text-[#78716C] mb-1">点一下直接换姓氏，不用打字：</div>
+              <div id="surname-bar" class="grid grid-cols-5 gap-1.5">
+                <!-- 由 JS 渲染常用姓氏按钮 -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部红色印章主按钮 -->
+        <div class="mt-4 pt-1">
+          <button
+            type="button"
+            id="btn-start-exam"
+            onclick="startExam()"
+            class="seal-btn w-full min-h-[58px] rounded-2xl text-[21px] font-black tracking-wide flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>🪪 领取准考证 · 立即开考</span>
+          </button>
+          <p class="text-center text-[15px] text-[#78716C] mt-2">
+            开考后会自动大声朗读题目，可随时开关声音
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 2 屏：沉浸式单题答题页 ==================== -->
+    <section id="screen-quiz" class="screen flex-col flex-1 p-3.5">
+      <!-- 顶部栏：进度 + 语音朗读开关 -->
+      <div class="bg-[#FFFBF0] border-2 border-[#D97706]/70 rounded-2xl p-3.5 shadow-sm mb-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="text-[21px] font-black text-[#991B1B] whitespace-nowrap">
+            第 <span id="q-current-num" class="text-[25px]">1</span> / 8 题
+          </div>
+          <button
+            type="button"
+            id="btn-tts-toggle"
+            onclick="toggleTTS()"
+            class="min-h-[46px] px-3.5 rounded-xl border-2 border-[#B91C1C] bg-[#FEF2F2] text-[#991B1B] text-[18px] font-bold flex items-center gap-1.5 cursor-pointer active:scale-95 transition whitespace-nowrap shrink-0"
+          >
+            <span id="tts-icon">🔊</span>
+            <span id="tts-label">朗读：开</span>
+          </button>
+        </div>
+        <!-- 进度条 -->
+        <div class="w-full h-3 bg-[#E7DCC4] rounded-full overflow-hidden border border-[#D6C7A9]">
+          <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-[#D97706] to-[#B91C1C] transition-all duration-300 rounded-full" style="width: 12.5%;"></div>
+        </div>
+      </div>
+
+      <!-- 题目卡片（自然紧凑流式布局，不拉出大块空白） -->
+      <div class="exam-frame rounded-2xl p-4 sm:p-5 bg-[#FFFDF7] flex flex-col">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span id="q-tag" class="inline-block px-3 py-1 rounded-lg bg-[#FEF3C7] border border-[#D97706] text-[#92400E] text-[17px] font-bold">
+            暖心加分题
+          </span>
+          <button
+            type="button"
+            onclick="speakCurrentQuestion(true)"
+            class="text-[18px] font-bold text-[#B91C1C] underline underline-offset-4 px-2 py-1 cursor-pointer whitespace-nowrap"
+          >
+            🔊 再听一遍
+          </button>
+        </div>
+
+        <h2 id="q-text" class="text-[23px] font-black text-[#1C1917] leading-relaxed mb-5">
+          题干加载中...
+        </h2>
+
+        <!-- 两个超大选项卡片 -->
+        <div id="options-container" class="space-y-3.5">
+          <button
+            type="button"
+            id="opt-btn-0"
+            onclick="handleAnswer(0)"
+            class="option-card w-full min-h-[88px] p-4 rounded-2xl border-[3px] border-[#16A34A] bg-[#F0FDF4] text-left flex items-center gap-3.5 shadow-sm cursor-pointer"
+          >
+            <span class="shrink-0 w-10 h-10 rounded-xl bg-[#15803D] text-white text-[22px] font-black flex items-center justify-center">A</span>
+            <span id="opt-text-0" class="text-[20px] font-bold text-[#14532D] leading-snug"></span>
+          </button>
+
+          <button
+            type="button"
+            id="opt-btn-1"
+            onclick="handleAnswer(1)"
+            class="option-card w-full min-h-[88px] p-4 rounded-2xl border-[3px] border-[#EA580C] bg-[#FFF7ED] text-left flex items-center gap-3.5 shadow-sm cursor-pointer"
+          >
+            <span class="shrink-0 w-10 h-10 rounded-xl bg-[#C2410C] text-white text-[22px] font-black flex items-center justify-center">B</span>
+            <span id="opt-text-1" class="text-[20px] font-bold text-[#7C2D12] leading-snug"></span>
+          </button>
+        </div>
+
+        <div class="mt-5 pt-2 text-center text-[17px] text-[#78716C]">
+          👆 直接点击上方您觉得对的选项即可
+        </div>
+      </div>
+
+      <!-- 答题反馈弹窗（遮罩层） -->
+      <div id="feedback-modal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
+        <div id="feedback-card" class="w-full max-w-[400px] rounded-3xl p-5 shadow-2xl border-4 bg-[#FFFDF7] text-center">
+          <div id="feedback-badge" class="text-[22px] font-black mb-3 leading-snug"></div>
+          <div id="feedback-body" class="text-[20px] text-[#292524] font-medium leading-relaxed text-left bg-[#F7F1E1] rounded-2xl p-4 border border-[#E5D5B5]"></div>
+          <div id="feedback-auto-hint" class="hidden mt-4 text-[18px] font-bold text-[#15803D]">
+            即将自动进入下一题…
+          </div>
+          <button
+            type="button"
+            id="feedback-continue-btn"
+            onclick="confirmWrongAndNext()"
+            class="hidden seal-btn w-full min-h-[58px] rounded-2xl text-[21px] font-black mt-4 cursor-pointer"
+          >
+            记住了，继续闯关 ➜
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 3 屏：阅卷批改过场动画 ==================== -->
+    <section id="screen-grading" class="screen flex-col flex-1 p-4 justify-center">
+      <div id="grading-box" class="exam-frame rounded-2xl p-5 bg-[#FFFDF7] relative overflow-hidden">
+        <div class="text-center mb-4">
+          <div class="inline-block px-4 py-1 rounded-full bg-[#FEE2E2] text-[#991B1B] text-[18px] font-bold mb-2">
+            主考官正在加急批改试卷…
+          </div>
+          <h2 class="font-serif-cn text-[26px] font-black text-[#991B1B]">
+            2026 带娃联考 · 阅卷区
+          </h2>
+        </div>
+
+        <!-- 8 道题红笔打勾网格 -->
+        <div id="grading-grid" class="grid grid-cols-4 gap-2.5 my-4">
+          <!-- JS 渲染 8 格 -->
+        </div>
+
+        <p id="grading-status-text" class="text-center text-[20px] font-bold text-[#57534E] mt-4">
+          正在核对第 1 题答案…
+        </p>
+
+        <!-- 红色大印章：准予毕业 · 优等生 -->
+        <div id="grad-stamp-wrap" class="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div id="grad-stamp" class="grad-stamp border-[5px] border-[#B91C1C] text-[#B91C1C] rounded-2xl px-6 py-3.5 shadow-xl text-center">
+            <div class="border-2 border-[#B91C1C] rounded-xl px-4 py-2">
+              <div class="font-serif-cn text-[28px] font-black tracking-widest leading-tight">
+                准予毕业
+              </div>
+              <div class="text-[20px] font-extrabold tracking-[0.25em] border-t-2 border-[#B91C1C] mt-1 pt-1 pl-[0.25em]">
+                优 等 生
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 4 屏：长按保存“荣誉聘书”海报 ==================== -->
+    <section id="screen-result" class="screen flex-col flex-1 p-3.5">
+      <!-- 证书展示容器（先渲染 DOM，再用 html2canvas 转为高清 img 覆盖） -->
+      <div class="relative w-full">
+        <!-- 真实 DOM 证书（所有排版均针对 html2canvas 精准对齐优化） -->
+        <div id="certificate-dom" class="cert-red-bg rounded-2xl p-4 text-[#FEF3C7] shadow-2xl relative overflow-hidden">
+          <!-- 四角金色装饰 -->
+          <div class="pointer-events-none absolute top-2.5 left-2.5 w-5 h-5 border-t-[3px] border-l-[3px] border-[#FDE68A]"></div>
+          <div class="pointer-events-none absolute top-2.5 right-2.5 w-5 h-5 border-t-[3px] border-r-[3px] border-[#FDE68A]"></div>
+          <div class="pointer-events-none absolute bottom-2.5 left-2.5 w-5 h-5 border-b-[3px] border-l-[3px] border-[#FDE68A]"></div>
+          <div class="pointer-events-none absolute bottom-2.5 right-2.5 w-5 h-5 border-b-[3px] border-r-[3px] border-[#FDE68A]"></div>
+
+          <!-- 顶部金色五星麦穗装饰 -->
+          <div class="text-center pt-1 pb-2">
+            <div style="display:inline-block; line-height:1;">
+              <svg width="136" height="48" viewBox="0 0 150 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="75,3 80.2,17.2 95.2,17.6 83.2,26.8 87.6,41.2 75,32.6 62.4,41.2 66.8,26.8 54.8,17.6 69.8,17.2" fill="#FDE047" stroke="#F59E0B" stroke-width="1.5"/>
+                <path d="M52 44 C34 40, 22 28, 18 12" stroke="#FDE68A" stroke-width="2.5" stroke-linecap="round"/>
+                <ellipse cx="23" cy="18" rx="5" ry="2.6" transform="rotate(-35 23 18)" fill="#FDE047"/>
+                <ellipse cx="29" cy="27" rx="5.5" ry="2.8" transform="rotate(-25 29 27)" fill="#FDE047"/>
+                <ellipse cx="38" cy="35" rx="5.5" ry="2.8" transform="rotate(-15 38 35)" fill="#FDE047"/>
+                <ellipse cx="48" cy="41" rx="5" ry="2.6" transform="rotate(-5 48 41)" fill="#FDE047"/>
+                <path d="M98 44 C116 40, 128 28, 132 12" stroke="#FDE68A" stroke-width="2.5" stroke-linecap="round"/>
+                <ellipse cx="127" cy="18" rx="5" ry="2.6" transform="rotate(35 127 18)" fill="#FDE047"/>
+                <ellipse cx="121" cy="27" rx="5.5" ry="2.8" transform="rotate(25 121 27)" fill="#FDE047"/>
+                <ellipse cx="112" cy="35" rx="5.5" ry="2.8" transform="rotate(15 112 35)" fill="#FDE047"/>
+                <ellipse cx="102" cy="41" rx="5" ry="2.6" transform="rotate(5 102 41)" fill="#FDE047"/>
+                <path d="M46 50 H104" stroke="#FDE68A" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="font-serif-cn text-[34px] font-black tracking-[0.22em] text-[#FEF08A] leading-tight pl-[0.22em]" style="text-shadow: 0 2px 6px rgba(0,0,0,0.32);">
+              荣誉聘书
+            </div>
+            <div class="text-[14px] tracking-wider text-[#FDE68A] font-semibold mt-1">
+              2026 全国金牌祖辈育儿摸底大联考
+            </div>
+          </div>
+
+          <!-- 内衬浅米金证书正文卡 -->
+          <div class="cert-inner-paper rounded-xl px-3.5 py-4 text-[#1C1917] text-center shadow-inner">
+            <div class="text-[17px] text-[#78350F] font-bold">
+              兹特聘请
+            </div>
+            <div id="cert-name" class="font-serif-cn text-[34px] font-black text-[#991B1B] mt-0.5 mb-2 tracking-wider leading-tight">
+              王奶奶
+            </div>
+
+            <!-- 成绩徽章（纯 inline-block，杜绝 html2canvas 文字偏移消失） -->
+            <div class="my-1.5">
+              <div class="cert-score-box">
+                <span class="text-[18px] font-bold text-[#7F1D1D]">联考成绩：</span><span id="cert-score" class="text-[26px] font-black text-[#B91C1C]">100 分</span>
+              </div>
+            </div>
+            <div class="text-[17px] font-bold text-[#92400E] mt-1">
+              实力超越全国 <span id="cert-beat-percent" class="text-[#B91C1C] text-[20px] font-black">98.6%</span> 祖辈
+            </div>
+
+            <!-- 荣誉称号（明确分行，绝不出现孤字换行） -->
+            <div class="mt-3 pt-3 border-t-2 border-dashed border-[#E5C98B]">
+              <div class="text-[15px] text-[#78716C] font-bold">正式授予荣誉称号</div>
+              <div class="font-serif-cn text-[19px] font-black text-[#D97706] mt-1 tracking-widest">
+                ★ 五星级 ★
+              </div>
+              <div class="font-serif-cn text-[21px] font-black text-[#991B1B] mt-0.5 whitespace-nowrap">
+                首席科学育儿名誉顾问
+              </div>
+            </div>
+
+            <!-- 三大专属勋章（统一排布，不压边框） -->
+            <div class="mt-3 flex flex-wrap justify-center gap-2">
+              <span class="cert-medal-pill" style="background:#FEF3C7; border:1.5px solid #D97706; color:#92400E;">🏅 控糖卫士</span>
+              <span class="cert-medal-pill" style="background:#DCFCE7; border:1.5px solid #16A34A; color:#166534;">🛡️ 安全守护神</span>
+              <span class="cert-medal-pill" style="background:#FEE2E2; border:1.5px solid #DC2626; color:#991B1B;">⚓ 家庭定海神针</span>
+            </div>
+
+            <!-- 落款与纯 CSS 红色公章（左右清晰不折断孤字） -->
+            <div class="mt-4 pt-3.5 border-t border-[#EAD8B1] relative text-left">
+              <div class="pr-[84px]">
+                <div id="cert-from" class="text-[17px] font-black text-[#92400E] leading-snug">
+                  全家敬赠
+                </div>
+                <div class="text-[15px] font-bold text-[#991B1B] font-serif-cn mt-1 whitespace-nowrap">
+                  发证：新时代家庭幸福研究院
+                </div>
+                <div id="cert-date" class="text-[14px] text-[#78716C] font-semibold mt-0.5">
+                  2026年11月27日
+                </div>
+              </div>
+
+              <!-- 纯 CSS 圆形红色公章（html2canvas 100% 清晰呈现） -->
+              <div class="cert-official-seal absolute right-0 bottom-0 flex flex-col items-center justify-center">
+                <div class="text-[9px] font-black leading-none tracking-tight">家庭幸福研究院</div>
+                <div class="text-[20px] leading-none my-0.5">★</div>
+                <div class="text-[9px] font-black leading-none tracking-widest">荣誉专用章</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- html2canvas 生成的高清图片，直接覆盖在证书 DOM 上方，长按即存 -->
+        <img
+          id="cert-rendered-img"
+          alt="2026全国金牌祖辈育儿摸底大联考荣誉聘书"
+          class="hidden w-full h-auto rounded-2xl shadow-2xl"
+        />
+      </div>
+
+      <!-- 底部操作栏 -->
+      <div class="mt-3.5 space-y-3 pb-4">
+        <div id="save-hint-bar" class="bg-[#FEF3C7] border-2 border-[#D97706] rounded-xl px-3.5 py-2.5 text-center text-[18px] font-black text-[#92400E] leading-snug shadow-sm">
+          <div>👆 长按上方红本证书保存图片</div>
+          <div class="text-[16px] font-bold text-[#B45309] mt-0.5">发到家族群晒一晒吧！</div>
+        </div>
+
+        <button
+          type="button"
+          id="btn-copy-share"
+          onclick="copyShareText()"
+          class="green-btn w-full min-h-[58px] rounded-2xl text-[21px] font-black tracking-wide flex items-center justify-center gap-2 cursor-pointer"
+        >
+          📋 一键复制朋友圈炫耀文案
+        </button>
+
+        <button
+          type="button"
+          id="btn-restart"
+          onclick="restartExam()"
+          class="w-full min-h-[56px] rounded-2xl bg-[#FFFDF7] border-[3px] border-[#B91C1C] text-[#991B1B] text-[20px] font-extrabold flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition"
+        >
+          🔄 再测一次 / 换人测试
+        </button>
+      </div>
+
+      <!-- 全国金牌祖辈光荣榜（实时统计与排名） -->
+      <div id="result-leaderboard-card" class="exam-frame rounded-2xl p-4 bg-[#FFFDF7] mb-5">
+        <div class="flex items-center justify-between gap-2 pb-2.5 border-b-2 border-dashed border-[#D97706]/50">
+          <h3 class="font-serif-cn text-[22px] font-black text-[#991B1B] flex items-center gap-1.5">
+            🏆 金牌祖辈光荣榜
+          </h3>
+          <button
+            type="button"
+            onclick="refreshLeaderboard(true)"
+            class="px-3 py-1 rounded-lg bg-[#FEF3C7] border border-[#D97706] text-[#92400E] text-[15px] font-bold cursor-pointer active:scale-95 transition whitespace-nowrap"
+          >
+            🔄 刷新
+          </button>
+        </div>
+
+        <!-- 3 格核心统计 -->
+        <div class="grid grid-cols-3 gap-2 my-3 text-center">
+          <div class="bg-[#FEF9EC] border border-[#E5C98B] rounded-xl py-2 px-1">
+            <div class="text-[13px] font-bold text-[#78716C]">累计参考</div>
+            <div id="stat-total" class="text-[21px] font-black text-[#991B1B] mt-0.5">--</div>
+          </div>
+          <div class="bg-[#FEF2F2] border-2 border-[#DC2626] rounded-xl py-2 px-1">
+            <div class="text-[13px] font-bold text-[#991B1B]">我的排名</div>
+            <div id="stat-my-rank" class="text-[21px] font-black text-[#B91C1C] mt-0.5">--</div>
+          </div>
+          <div class="bg-[#FEF9EC] border border-[#E5C98B] rounded-xl py-2 px-1">
+            <div class="text-[13px] font-bold text-[#78716C]">平均成绩</div>
+            <div id="stat-avg" class="text-[21px] font-black text-[#92400E] mt-0.5">--</div>
+          </div>
+        </div>
+
+        <!-- 榜单列表 -->
+        <div id="result-leaderboard-list" class="space-y-2 text-[17px]">
+          <div class="text-center text-[#78716C] py-3">正在同步实时排名…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 封面光荣榜弹窗 -->
+    <div id="leaderboard-modal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
+      <div class="w-full max-w-[400px] max-h-[82vh] rounded-3xl p-5 shadow-2xl border-4 border-[#B91C1C] bg-[#FFFDF7] flex flex-col">
+        <div class="flex items-center justify-between pb-3 border-b-2 border-dashed border-[#D97706]/50">
+          <h3 class="font-serif-cn text-[23px] font-black text-[#991B1B]">🏆 金牌祖辈光荣榜</h3>
+          <button
+            type="button"
+            onclick="closeLeaderboardModal()"
+            class="w-10 h-10 rounded-full bg-[#FEE2E2] text-[#991B1B] text-[22px] font-black flex items-center justify-center cursor-pointer"
+            aria-label="关闭"
+          >
+            ✕
+          </button>
+        </div>
+        <div id="modal-leaderboard-summary" class="text-[16px] font-bold text-[#92400E] bg-[#FEF3C7] rounded-xl px-3 py-2 my-3 text-center">
+          实时统计加载中…
+        </div>
+        <div id="modal-leaderboard-list" class="overflow-y-auto space-y-2 pr-1 flex-1 text-[17px]"></div>
+        <button
+          type="button"
+          onclick="closeLeaderboardModal()"
+          class="seal-btn w-full min-h-[52px] rounded-2xl text-[20px] font-black mt-4 cursor-pointer"
+        >
+          我也要去考试冲榜 ➜
+        </button>
+      </div>
+    </div>
+
+    <!-- 全局 Toast 提示（顶部居中高对比度浮层，绝不挡住操作按钮） -->
+    <div id="toast" class="pointer-events-none opacity-0 fixed top-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl text-[18px] font-bold shadow-2xl w-[90%] max-w-[380px] text-center leading-snug">
+      已复制成功！
+    </div>
+  </main>
+
+  <script>
+    // ==================== 1. 题库数据（8 道题：5 道夸老人 + 3 道科学育儿温和纠偏） ====================
+    const QUESTIONS = [
+      {
+        id: 1,
+        type: 'praise',
+        tag: '暖心加分题',
+        question: '爸妈下班回家累得不想说话，祖辈怎么做最暖心？',
+        options: [
+          { label: 'A', text: '主动搭把手端碗热汤，宽慰几句', isCorrect: true },
+          { label: 'B', text: '埋怨年轻人天天就知道忙', isCorrect: false }
+        ],
+        rightFeedback: '一碗热汤胜过千言万语！有您这样通情达理的长辈当后盾，全家心里都暖烘烘的！',
+        wrongTip: '年轻人白天上班压力大，回家能喝上一口长辈盛的热汤、听一句贴心话，比啥都解压。互相体谅，一家人感情更甜！'
+      },
+      {
+        id: 2,
+        type: 'science',
+        tag: '科学喂养题',
+        question: '给 8 个月大的宝宝煮辅食粥，要不要加点食盐“长力气”？',
+        options: [
+          { label: 'A', text: '少加一丢丢提提味，不吃盐没力气', isCorrect: false },
+          { label: 'B', text: '坚决不加！1岁内宝宝肾脏娇嫩不需要额外加盐', isCorrect: true }
+        ],
+        rightFeedback: '太懂科学喂养了！1 岁以内不加盐，母乳、奶粉和天然食材里的钠就完全够用，宝宝肾脏零负担！',
+        wrongTip: '1 岁以内的宝宝肾脏还没发育成熟，吃盐会加重肾脏负担。母乳、奶粉和食物自带的天然钠已经完全够长力气啦，原汁原味最健康！'
+      },
+      {
+        id: 3,
+        type: 'praise',
+        tag: '高情商加分题',
+        question: '带娃去小区公园晒太阳，遇到邻居家奶奶夸咱家宝宝带得好，怎么回应最得体？',
+        options: [
+          { label: 'A', text: '谦虚笑笑，顺便分享科学带娃心得', isCorrect: true },
+          { label: 'B', text: '当场和对方攀比谁家娃更胖', isCorrect: false }
+        ],
+        rightFeedback: '大方又得体！您这气度和格局，在小区遛娃圈绝对是大家争相请教的“明星榜样”！',
+        wrongTip: '宝宝健康匀称最重要，不攀比胖瘦。谦虚笑笑、分享科学育儿心得，既赢了好人缘，又给宝宝做了好榜样！'
+      },
+      {
+        id: 4,
+        type: 'science',
+        tag: '安全护娃题',
+        question: '宝宝有点上火便秘，能不能冲点纯天然土蜂蜜水喝？',
+        options: [
+          { label: 'A', text: '纯天然土蜂蜜最润肠，赶紧冲一杯', isCorrect: false },
+          { label: 'B', text: '1岁以内绝对禁止吃蜂蜜，防肉毒杆菌风险', isCorrect: true }
+        ],
+        rightFeedback: '安全意识满分！土蜂蜜里可能含有肉毒杆菌芽孢，1 岁内宝宝绝对不能碰，您把关太严实了！',
+        wrongTip: '哪怕是纯天然农家土蜂蜜，也可能含有微量肉毒杆菌芽孢。1 岁以内宝宝肠道屏障弱，绝对不能喝蜂蜜水！排便干可以多吃点西梅泥、梨泥或顺时针轻揉小肚子。'
+      },
+      {
+        id: 5,
+        type: 'praise',
+        tag: '家庭和谐题',
+        question: '当年轻爸妈立了“吃饭不看手机”的规矩，祖辈在旁边应该怎么配合？',
+        options: [
+          { label: 'A', text: '坚决支持统一战线，做宝宝的好榜样', isCorrect: true },
+          { label: 'B', text: '偷偷把手机塞给娃看两眼', isCorrect: false }
+        ],
+        rightFeedback: '全家一条心，带娃不费劲！您带头维护好规矩，宝宝眼睛亮堂、吃饭香，爸妈更是打心底感激您！',
+        wrongTip: '大人意见统一，宝宝才能养成好习惯。吃饭专心不看手机，既保护视力又助消化，咱们和爸妈站同一战线最省心！'
+      },
+      {
+        id: 6,
+        type: 'science',
+        tag: '出行安全题',
+        question: '开车带 2 岁宝宝出门去超市，离家只有两公里，怎么坐最安全？',
+        options: [
+          { label: 'A', text: '路近，抱在怀里坐后排就行', isCorrect: false },
+          { label: 'B', text: '必须全程坐儿童安全座椅并系好安全带', isCorrect: true }
+        ],
+        rightFeedback: '安全守护神非您莫属！不管路远路近，安全座椅才是宝宝的“金钟罩”，手抱根本扛不住急刹车！',
+        wrongTip: '即使车速只有每小时 40 公里，急刹车时的冲击力也相当于抱住几百斤重物，大人的手臂根本抱不住！不管路多近，都必须坐儿童安全座椅！'
+      },
+      {
+        id: 7,
+        type: 'praise',
+        tag: '健康长寿题',
+        question: '带孙辈虽然辛苦，但科学研究表明适度带娃对老人有什么好处？',
+        options: [
+          { label: 'A', text: '心情愉悦、大脑更活跃，有助于健康长寿', isCorrect: true },
+          { label: 'B', text: '纯粹是给自己找罪受', isCorrect: false }
+        ],
+        rightFeedback: '说得太对啦！陪娃说说笑笑、天天活动筋骨，越带越年轻！不过也要记得劳逸结合，多保重身体哦！',
+        wrongTip: '国内外多项健康研究都发现：适度陪伴孙辈能让长辈心情更开朗、大脑更灵活，越活越年轻！当然您也要注意休息，别累着自己。'
+      },
+      {
+        id: 8,
+        type: 'science',
+        tag: '急救实战题',
+        question: '宝宝不小心被小块食物呛住剧烈咳嗽、无法发声时，第一步应该用什么急救法？',
+        options: [
+          { label: 'A', text: '立即使用“海姆立克急救法”背部叩击/腹部冲击', isCorrect: true },
+          { label: 'B', text: '赶紧喂水顺一顺或伸手硬抠', isCorrect: false }
+        ],
+        rightFeedback: '关键时刻能救命！您连“海姆立克急救法”都掌握得清清楚楚，简直是家里的定海神针！',
+        wrongTip: '异物卡喉时千万不能喂水（会让食物膨胀堵死气道）也不能盲目伸手抠（容易捅得更深）！要立刻用“海姆立克急救法”背部叩击或腹部冲击，把异物排出来！'
+      }
+    ];
+
+    const SURNAMES = ['王', '李', '张', '刘', '陈', '杨', '赵', '周', '吴', '林'];
+
+    // ==================== 2. 全局状态 ====================
+    const state = {
+      role: 'grandma',
+      surname: '王',
+      nickname: '王奶奶',
+      inviter: '',
+      ttsEnabled: true,
+      currentIndex: 0,
+      locked: false,
+      firstTryCorrectCount: 0,
+      hasRetriedCurrent: false,
+      finalScore: 100,
+      autoNextTimer: null,
+      examStartAt: 0,
+      myRecordId: null,
+      myRank: null,
+      totalParticipants: 0,
+      avgScore: 0,
+      beatPercent: 98.6,
+      leaderboard: [],
+      submitPromise: null
+    };
+
+    // ==================== 3. Web Audio API 纯代码合成音效 ====================
+    let audioCtx = null;
+
+    function ensureAudioCtx() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.18, startOffset = 0) {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playClickSound() {
+      playTone(580, 0.07, 'triangle', 0.14, 0);
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 0.12, 'triangle', 0.2, 0);
+      playTone(659.25, 0.12, 'triangle', 0.2, 0.09);
+      playTone(783.99, 0.24, 'sine', 0.22, 0.18);
+    }
+
+    function playGentleHintSound() {
+      playTone(440, 0.14, 'sine', 0.16, 0);
+      playTone(392, 0.2, 'sine', 0.14, 0.12);
+    }
+
+    function playCheckTickSound(idx) {
+      const baseFreq = 520 + idx * 38;
+      playTone(baseFreq, 0.08, 'triangle', 0.15, 0);
+    }
+
+    function playStampDrumSound() {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.28);
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.36);
+
+      playTone(523.25, 0.28, 'triangle', 0.15, 0.14);
+      playTone(659.25, 0.28, 'triangle', 0.15, 0.18);
+      playTone(783.99, 0.36, 'triangle', 0.18, 0.22);
+    }
+
+    // ==================== 4. 中文语音朗读（window.speechSynthesis） ====================
+    function stopSpeaking() {
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+    }
+
+    function speakText(text) {
+      if (!state.ttsEnabled || !('speechSynthesis' in window)) return;
+      stopSpeaking();
+      try {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-CN';
+        utter.rate = 0.92;
+        utter.pitch = 1.02;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function speakCurrentQuestion(force = false) {
+      if (!force && !state.ttsEnabled) return;
+      const q = QUESTIONS[state.currentIndex];
+      if (!q) return;
+      if (force) state.ttsEnabled = true;
+      updateTTSButtonUI();
+      speakText(`第${state.currentIndex + 1}题。${q.question}`);
+    }
+
+    function toggleTTS() {
+      playClickSound();
+      state.ttsEnabled = !state.ttsEnabled;
+      updateTTSButtonUI();
+      if (state.ttsEnabled) {
+        speakCurrentQuestion();
+      } else {
+        stopSpeaking();
+      }
+    }
+
+    function updateTTSButtonUI() {
+      const btn = document.getElementById('btn-tts-toggle');
+      const icon = document.getElementById('tts-icon');
+      const label = document.getElementById('tts-label');
+      if (state.ttsEnabled) {
+        icon.textContent = '🔊';
+        label.textContent = '朗读：开';
+        btn.className = 'min-h-[46px] px-3.5 rounded-xl border-2 border-[#B91C1C] bg-[#FEF2F2] text-[#991B1B] text-[18px] font-bold flex items-center gap-1.5 cursor-pointer active:scale-95 transition whitespace-nowrap shrink-0';
+      } else {
+        icon.textContent = '🔇';
+        label.textContent = '朗读：关';
+        btn.className = 'min-h-[46px] px-3.5 rounded-xl border-2 border-[#A8A29E] bg-[#F5F5F4] text-[#57534E] text-[18px] font-bold flex items-center gap-1.5 cursor-pointer active:scale-95 transition whitespace-nowrap shrink-0';
+      }
+    }
+
+    // ==================== 5. 封面初始化与身份交互 ====================
+    function initCover() {
+      const params = new URLSearchParams(window.location.search);
+      const rawFrom = (params.get('from') || '').trim();
+      if (rawFrom) {
+        state.inviter = rawFrom.slice(0, 16);
+        document.getElementById('inviter-name-text').textContent = state.inviter;
+        document.getElementById('inviter-banner').classList.remove('hidden');
+      }
+
+      const bar = document.getElementById('surname-bar');
+      bar.innerHTML = '';
+      SURNAMES.forEach((s) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = s;
+        btn.className = 'h-[40px] rounded-lg bg-white border-2 border-[#D6C7A9] text-[19px] font-bold text-[#44403C] hover:border-[#B91C1C] hover:text-[#B91C1C] active:bg-[#FEF2F2] cursor-pointer transition flex items-center justify-center';
+        btn.onclick = () => {
+          playClickSound();
+          state.surname = s;
+          const suffix = state.role === 'grandma' ? '奶奶' : '爷爷';
+          const input = document.getElementById('nickname-input');
+          input.value = `${s}${suffix}`;
+          state.nickname = input.value;
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function selectRole(role) {
+      playClickSound();
+      state.role = role;
+      const grandmaBtn = document.getElementById('role-grandma');
+      const grandpaBtn = document.getElementById('role-grandpa');
+      const input = document.getElementById('nickname-input');
+
+      const activeCls = 'min-h-[78px] rounded-xl px-2 py-2 border-[3px] flex flex-col items-center justify-center gap-1 transition-all cursor-pointer bg-[#FEF2F2] border-[#B91C1C] shadow-md';
+      const inactiveCls = 'min-h-[78px] rounded-xl px-2 py-2 border-[3px] flex flex-col items-center justify-center gap-1 transition-all cursor-pointer bg-white border-[#D6C7A9]';
+
+      if (role === 'grandma') {
+        grandmaBtn.className = activeCls;
+        grandmaBtn.setAttribute('aria-pressed', 'true');
+        grandmaBtn.querySelector('span:last-child').className = 'text-[20px] font-black text-[#991B1B] whitespace-nowrap';
+        grandpaBtn.className = inactiveCls;
+        grandpaBtn.setAttribute('aria-pressed', 'false');
+        grandpaBtn.querySelector('span:last-child').className = 'text-[20px] font-black text-[#44403C] whitespace-nowrap';
+      } else {
+        grandpaBtn.className = activeCls;
+        grandpaBtn.setAttribute('aria-pressed', 'true');
+        grandpaBtn.querySelector('span:last-child').className = 'text-[20px] font-black text-[#991B1B] whitespace-nowrap';
+        grandmaBtn.className = inactiveCls;
+        grandmaBtn.setAttribute('aria-pressed', 'false');
+        grandmaBtn.querySelector('span:last-child').className = 'text-[20px] font-black text-[#44403C] whitespace-nowrap';
+      }
+
+      const cur = input.value.trim();
+      if (!cur) {
+        input.value = role === 'grandma' ? '王奶奶' : '王爷爷';
+      } else if (role === 'grandpa' && cur.endsWith('奶奶')) {
+        input.value = cur.slice(0, -2) + '爷爷';
+      } else if (role === 'grandpa' && cur.endsWith('外婆')) {
+        input.value = cur.slice(0, -2) + '外公';
+      } else if (role === 'grandma' && cur.endsWith('爷爷')) {
+        input.value = cur.slice(0, -2) + '奶奶';
+      } else if (role === 'grandma' && cur.endsWith('外公')) {
+        input.value = cur.slice(0, -2) + '外婆';
+      }
+      state.nickname = input.value.trim();
+    }
+
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach((el) => el.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // ==================== 6. 答题流程 ====================
+    function startExam() {
+      ensureAudioCtx();
+      playCorrectSound();
+      const rawName = document.getElementById('nickname-input').value.trim();
+      state.nickname = rawName || (state.role === 'grandma' ? '金牌奶奶' : '金牌爷爷');
+      state.currentIndex = 0;
+      state.firstTryCorrectCount = 0;
+      state.locked = false;
+      state.hasRetriedCurrent = false;
+      state.examStartAt = Date.now();
+      state.myRecordId = null;
+      state.myRank = null;
+      state.submitPromise = null;
+
+      switchScreen('screen-quiz');
+      updateTTSButtonUI();
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      state.locked = false;
+      state.hasRetriedCurrent = false;
+
+      document.getElementById('q-current-num').textContent = String(state.currentIndex + 1);
+      document.getElementById('quiz-progress-bar').style.width = `${((state.currentIndex + 1) / QUESTIONS.length) * 100}%`;
+      document.getElementById('q-tag').textContent = q.tag;
+      document.getElementById('q-text').textContent = q.question;
+
+      const btn0 = document.getElementById('opt-btn-0');
+      const btn1 = document.getElementById('opt-btn-1');
+      btn0.disabled = false;
+      btn1.disabled = false;
+      btn0.className = 'option-card w-full min-h-[88px] p-4 rounded-2xl border-[3px] border-[#16A34A] bg-[#F0FDF4] text-left flex items-center gap-3.5 shadow-sm cursor-pointer';
+      btn1.className = 'option-card w-full min-h-[88px] p-4 rounded-2xl border-[3px] border-[#EA580C] bg-[#FFF7ED] text-left flex items-center gap-3.5 shadow-sm cursor-pointer';
+
+      document.getElementById('opt-text-0').textContent = q.options[0].text;
+      document.getElementById('opt-text-1').textContent = q.options[1].text;
+
+      document.getElementById('feedback-modal').classList.add('hidden');
+
+      if (state.ttsEnabled) {
+        speakCurrentQuestion();
+      }
+    }
+
+    function handleAnswer(optIdx) {
+      if (state.locked) return;
+      state.locked = true;
+      stopSpeaking();
+
+      const q = QUESTIONS[state.currentIndex];
+      const chosen = q.options[optIdx];
+      const correctIdx = q.options.findIndex((o) => o.isCorrect);
+
+      const btn0 = document.getElementById('opt-btn-0');
+      const btn1 = document.getElementById('opt-btn-1');
+      btn0.disabled = true;
+      btn1.disabled = true;
+
+      const modal = document.getElementById('feedback-modal');
+      const card = document.getElementById('feedback-card');
+      const badge = document.getElementById('feedback-badge');
+      const body = document.getElementById('feedback-body');
+      const autoHint = document.getElementById('feedback-auto-hint');
+      const continueBtn = document.getElementById('feedback-continue-btn');
+
+      if (chosen.isCorrect) {
+        if (!state.hasRetriedCurrent) {
+          state.firstTryCorrectCount += 1;
+        }
+        playCorrectSound();
+        document.getElementById(`opt-btn-${optIdx}`).classList.add('option-correct-highlight');
+
+        card.className = 'w-full max-w-[400px] rounded-3xl p-5 shadow-2xl border-4 border-[#16A34A] bg-[#FFFDF7] text-center';
+        badge.className = 'text-[22px] font-black mb-3 leading-snug text-[#15803D]';
+        badge.textContent = '✅ 太专业了！战力 +12.5 分';
+        body.textContent = q.rightFeedback;
+        autoHint.classList.remove('hidden');
+        autoHint.textContent = state.currentIndex === QUESTIONS.length - 1 ? '8 题全答完啦，正在交卷批改…' : '即将自动进入下一题…';
+        continueBtn.classList.add('hidden');
+        modal.classList.remove('hidden');
+
+        clearTimeout(state.autoNextTimer);
+        state.autoNextTimer = setTimeout(() => {
+          goNextOrFinish();
+        }, 1600);
+      } else {
+        state.hasRetriedCurrent = true;
+        playGentleHintSound();
+        document.getElementById(`opt-btn-${correctIdx}`).classList.add('option-correct-highlight');
+        document.getElementById(`opt-btn-${optIdx}`).classList.add('option-wrong-dim');
+
+        card.className = 'w-full max-w-[400px] rounded-3xl p-5 shadow-2xl border-4 border-[#D97706] bg-[#FFFDF7] text-center';
+        badge.className = 'text-[21px] font-black mb-3 leading-snug text-[#B45309]';
+        badge.textContent = '💡 差一点就满分啦！儿科专家悄悄提醒您：';
+        body.innerHTML = `<div class="mb-2 text-[#15803D] font-extrabold">正确做法：${q.options[correctIdx].label}. ${q.options[correctIdx].text}</div><div>${q.wrongTip}</div>`;
+        autoHint.classList.add('hidden');
+        continueBtn.classList.remove('hidden');
+        modal.classList.remove('hidden');
+      }
+    }
+
+    function confirmWrongAndNext() {
+      playCorrectSound();
+      goNextOrFinish();
+    }
+
+    function goNextOrFinish() {
+      document.getElementById('feedback-modal').classList.add('hidden');
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex += 1;
+        renderQuestion();
+      } else {
+        startGradingAnimation();
+      }
+    }
+
+    // ==================== 7. 第 3 屏：2.5 秒阅卷批改过场动画 ====================
+    function startGradingAnimation() {
+      stopSpeaking();
+      switchScreen('screen-grading');
+
+      // 阅卷动画期间提前异步提交成绩至 D1，等动画结束时排名已就绪
+      state.finalScore = state.firstTryCorrectCount === QUESTIONS.length ? 100 : 96;
+      const durationSec = state.examStartAt
+        ? Math.max(1, Math.round((Date.now() - state.examStartAt) / 1000))
+        : 30;
+      state.submitPromise = submitExamResult({
+        nickname: state.nickname,
+        role: state.role,
+        score: state.finalScore,
+        firstTryCorrect: state.firstTryCorrectCount,
+        inviter: state.inviter,
+        durationSec
+      });
+
+      const grid = document.getElementById('grading-grid');
+      const statusText = document.getElementById('grading-status-text');
+      const stamp = document.getElementById('grad-stamp');
+      const gradingBox = document.getElementById('grading-box');
+
+      stamp.classList.remove('stamped');
+      gradingBox.classList.remove('shake-now');
+
+      grid.innerHTML = '';
+      for (let i = 1; i <= 8; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'border-2 border-[#D97706]/70 bg-[#FEF9EC] rounded-xl py-2.5 flex flex-col items-center justify-center relative';
+        cell.innerHTML = `
+          <span class="text-[15px] font-bold text-[#78350F]">第${i}题</span>
+          <span id="grade-tick-${i}" class="check-mark text-[32px] font-black text-[#DC2626] leading-none mt-1">✓</span>
+        `;
+        grid.appendChild(cell);
+      }
+
+      for (let i = 1; i <= 8; i++) {
+        setTimeout(() => {
+          const tick = document.getElementById(`grade-tick-${i}`);
+          if (tick) tick.classList.add('stamped');
+          statusText.textContent = `第 ${i} 题批改完成：全对！`;
+          playCheckTickSound(i - 1);
+        }, i * 190);
+      }
+
+      setTimeout(() => {
+        statusText.textContent = '成绩核定完毕，正在签发荣誉聘书！';
+        stamp.classList.add('stamped');
+        gradingBox.classList.add('shake-now');
+        playStampDrumSound();
+      }, 1750);
+
+      setTimeout(() => {
+        showResultScreen();
+      }, 2650);
+    }
+
+    // ==================== 8. 第 4 屏：荣誉聘书渲染与 html2canvas 合成 ====================
+    function formatTodayCN() {
+      const d = new Date();
+      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+    }
+
+    async function showResultScreen() {
+      state.finalScore = state.firstTryCorrectCount === QUESTIONS.length ? 100 : 96;
+
+      if (state.submitPromise) {
+        await Promise.race([
+          state.submitPromise,
+          new Promise((resolve) => setTimeout(resolve, 1200))
+        ]);
+      }
+
+      document.getElementById('cert-name').textContent = state.nickname;
+      document.getElementById('cert-score').textContent = `${state.finalScore} 分`;
+      document.getElementById('cert-beat-percent').textContent = `${state.beatPercent}%`;
+      document.getElementById('cert-from').textContent = state.inviter ? `${state.inviter} 敬赠` : '全家敬赠';
+      document.getElementById('cert-date').textContent = formatTodayCN();
+
+      const certDom = document.getElementById('certificate-dom');
+      const certImg = document.getElementById('cert-rendered-img');
+      certDom.classList.remove('hidden');
+      certImg.classList.add('hidden');
+      certImg.src = '';
+
+      switchScreen('screen-result');
+      renderResultLeaderboard();
+
+      if (state.ttsEnabled) {
+        const rankVoice = state.myRank ? `，目前排在全国第${state.myRank}名` : '';
+        speakText(`恭喜${state.nickname}！您考了${state.finalScore}分${rankVoice}，获得五星级首席科学育儿名誉顾问聘书！`);
+      }
+
+      setTimeout(() => {
+        renderCertificateImage();
+      }, 200);
+    }
+
+    // ==================== 8.5 实时统计与排行榜 API 交互 ====================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function submitExamResult(payload) {
+      try {
+        const res = await fetch('/api/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ok) {
+          state.myRecordId = data.id;
+          state.myRank = data.rank;
+          state.totalParticipants = data.totalParticipants;
+          state.avgScore = data.avgScore;
+          state.beatPercent = data.beatPercent;
+          state.leaderboard = data.leaderboard || [];
+          renderResultLeaderboard();
+          updateCoverStatsUI();
+        }
+      } catch (e) {
+        // 离线或接口暂不可用时静默降级，不影响证书展示
+      }
+    }
+
+    async function refreshLeaderboard(showTip = false) {
+      try {
+        const res = await fetch('/api/leaderboard');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ok) {
+          state.totalParticipants = data.totalParticipants;
+          state.avgScore = data.avgScore;
+          state.leaderboard = data.leaderboard || [];
+          updateCoverStatsUI();
+          renderResultLeaderboard();
+          renderModalLeaderboard();
+          if (showTip) showToast('✅ 光荣榜已更新到最新！');
+        }
+      } catch (e) {
+        if (showTip) showToast('暂时无法获取榜单，请稍后再试');
+      }
+    }
+
+    function updateCoverStatsUI() {
+      const btn = document.getElementById('cover-stats-btn');
+      const cnt = document.getElementById('cover-total-count');
+      if (state.totalParticipants > 0 && btn && cnt) {
+        cnt.textContent = String(state.totalParticipants);
+        btn.classList.remove('hidden');
+      }
+    }
+
+    function buildLeaderboardRowsHtml(items, highlightId) {
+      if (!items || items.length === 0) {
+        return '<div class="text-center text-[#78716C] py-3">暂无人上榜，您来抢占第一名吧！</div>';
+      }
+      return items.map((item, idx) => {
+        const rankNum = idx + 1;
+        const medal = rankNum === 1 ? '🥇' : rankNum === 2 ? '🥈' : rankNum === 3 ? '🥉' : `${rankNum}`;
+        const isMe = highlightId && item.id === highlightId;
+        const roleIcon = item.role === 'grandpa' ? '👴' : '👵';
+        const rowCls = isMe
+          ? 'flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#FEF2F2] border-2 border-[#DC2626] font-extrabold'
+          : 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FAF6EB] border border-[#E7DCC4]';
+        const meBadge = isMe
+          ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-[#B91C1C] text-white text-[12px] font-black">我</span>'
+          : '';
+        const secText = item.durationSec ? `${item.durationSec}秒` : '';
+        return `
+          <div class="${rowCls}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-7 text-center text-[19px] font-black text-[#B91C1C] shrink-0">${medal}</span>
+              <span class="text-[20px] shrink-0">${roleIcon}</span>
+              <span class="truncate text-[#1C1917] font-bold">${escapeHtml(item.nickname)}${meBadge}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[14px] text-[#78716C] font-semibold">${secText}</span>
+              <span class="text-[19px] font-black text-[#B91C1C]">${item.score}分</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderResultLeaderboard() {
+      const totalEl = document.getElementById('stat-total');
+      const rankEl = document.getElementById('stat-my-rank');
+      const avgEl = document.getElementById('stat-avg');
+      const listEl = document.getElementById('result-leaderboard-list');
+      if (!totalEl || !listEl) return;
+
+      totalEl.textContent = state.totalParticipants ? `${state.totalParticipants} 人` : '1 人';
+      rankEl.textContent = state.myRank ? `第 ${state.myRank} 名` : '第 1 名';
+      avgEl.textContent = state.avgScore ? `${state.avgScore} 分` : `${state.finalScore} 分`;
+      listEl.innerHTML = buildLeaderboardRowsHtml(state.leaderboard.slice(0, 10), state.myRecordId);
+    }
+
+    function renderModalLeaderboard() {
+      const summary = document.getElementById('modal-leaderboard-summary');
+      const list = document.getElementById('modal-leaderboard-list');
+      if (!summary || !list) return;
+      summary.textContent = `累计已有 ${state.totalParticipants} 位长辈参考 · 全网平均 ${state.avgScore || 98} 分`;
+      list.innerHTML = buildLeaderboardRowsHtml(state.leaderboard, state.myRecordId);
+    }
+
+    function openLeaderboardModal() {
+      playClickSound();
+      renderModalLeaderboard();
+      document.getElementById('leaderboard-modal').classList.remove('hidden');
+      refreshLeaderboard(false);
+    }
+
+    function closeLeaderboardModal() {
+      playClickSound();
+      document.getElementById('leaderboard-modal').classList.add('hidden');
+    }
+
+    async function renderCertificateImage() {
+      if (typeof window.html2canvas !== 'function') return;
+      const certDom = document.getElementById('certificate-dom');
+      const certImg = document.getElementById('cert-rendered-img');
+      try {
+        const canvas = await window.html2canvas(certDom, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: null,
+          logging: false
+        });
+        const dataUrl = canvas.toDataURL('image/png');
+        certImg.onload = () => {
+          certImg.classList.remove('hidden');
+          certDom.classList.add('hidden');
+        };
+        certImg.src = dataUrl;
+      } catch (err) {
+        console.warn('html2canvas 渲染降级：', err);
+      }
+    }
+
+    // ==================== 9. 一键复制朋友圈文案 & 重测 ====================
+    function copyShareText() {
+      playClickSound();
+      const inviterPart = state.inviter ? `（还是${state.inviter}亲自出题邀请的呢）` : '';
+      const rankPart = state.myRank ? `，目前排在第 ${state.myRank} 名` : '';
+      const text = `🎉 哈哈，刚参加了《2026 全国金牌祖辈育儿摸底大联考》${inviterPart}，我考了 ${state.finalScore} 分${rankPart}！超越全国 ${state.beatPercent}% 祖辈，喜提【五星级·首席科学育儿名誉顾问】红本聘书！家里带娃，咱可是持证上岗的专业选手啦！🏅`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('✅ 文案已复制，快去微信粘贴发圈！'))
+          .catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('✅ 文案已复制，快去微信粘贴发圈！');
+      } catch (e) {
+        showToast('复制受限，请直接长按上方红本证书发家族群！');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function restartExam() {
+      playClickSound();
+      stopSpeaking();
+      clearTimeout(state.autoNextTimer);
+      switchScreen('screen-cover');
+    }
+
+    initCover();
+    refreshLeaderboard(false);
+  </script>
+</body>
+</html>
