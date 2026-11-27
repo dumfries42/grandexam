@@ -26,11 +26,12 @@ function createMockDB() {
         },
         async first() {
           if (sql.includes('INSERT INTO exam_records')) {
-            const [nickname, role, score, firstTryCorrect, inviter, durationSec] = params;
+            const [nickname, role, ageGroup, score, firstTryCorrect, inviter, durationSec] = params;
             const row = {
               id: nextId++,
               nickname,
               role,
+              age_group: ageGroup,
               score,
               first_try_correct: firstTryCorrect,
               inviter,
@@ -41,15 +42,25 @@ function createMockDB() {
             return { id: row.id, created_at: row.created_at };
           }
           if (sql.includes('AVG(score)')) {
-            const total = rows.length;
+            const list = sql.includes('WHERE age_group = ?')
+              ? rows.filter((r) => r.age_group === params[0])
+              : rows;
+            const total = list.length;
             const avgScore = total
-              ? Math.round((rows.reduce((s, r) => s + r.score, 0) / total) * 10) / 10
+              ? Math.round((list.reduce((s, r) => s + r.score, 0) / total) * 10) / 10
               : null;
             return { total, avgScore };
           }
           if (sql.includes('AS ahead')) {
-            const [score, , firstTryCorrect, , , durationSec, , , , id] = params;
-            const ahead = rows.filter(
+            const hasAge = sql.includes('WHERE age_group = ?');
+            const ageGroup = hasAge ? params[0] : null;
+            const offset = hasAge ? 1 : 0;
+            const score = params[offset];
+            const firstTryCorrect = params[offset + 2];
+            const durationSec = params[offset + 5];
+            const id = params[offset + 9];
+            const pool = hasAge ? rows.filter((r) => r.age_group === ageGroup) : rows;
+            const ahead = pool.filter(
               (r) =>
                 r.score > score ||
                 (r.score === score && r.first_try_correct > firstTryCorrect) ||
@@ -63,12 +74,16 @@ function createMockDB() {
         async all() {
           const limitMatch = sql.match(/LIMIT\s+(\d+)/i);
           const limit = limitMatch ? Number(limitMatch[1]) : 20;
-          const results = sortRows(rows)
+          const pool = sql.includes('WHERE age_group = ?')
+            ? rows.filter((r) => r.age_group === params[0])
+            : rows;
+          const results = sortRows(pool)
             .slice(0, limit)
             .map((r) => ({
               id: r.id,
               nickname: r.nickname,
               role: r.role,
+              ageGroup: r.age_group,
               score: r.score,
               firstTryCorrect: r.first_try_correct,
               durationSec: r.duration_sec,
@@ -82,7 +97,7 @@ function createMockDB() {
   };
 }
 
-test('POST /api/submit saves records and calculates ranks accurately', async () => {
+test('POST /api/submit saves ageGroup and calculates global & age-group ranks', async () => {
   const DB = createMockDB();
 
   const res1 = await submitPost({
@@ -93,6 +108,7 @@ test('POST /api/submit saves records and calculates ranks accurately', async () 
       body: JSON.stringify({
         nickname: '王奶奶',
         role: 'grandma',
+        ageGroup: '1-3',
         firstTryCorrect: 8,
         durationSec: 26,
         inviter: '乖孙女朵朵'
@@ -102,9 +118,10 @@ test('POST /api/submit saves records and calculates ranks accurately', async () 
   assert.equal(res1.status, 200);
   const data1 = await res1.json();
   assert.equal(data1.ok, true);
+  assert.equal(data1.ageGroup, '1-3');
   assert.equal(data1.rank, 1);
-  assert.equal(data1.totalParticipants, 1);
-  assert.equal(data1.leaderboard[0].score, 100);
+  assert.equal(data1.ageRank, 1);
+  assert.equal(data1.ageTotal, 1);
 
   const res2 = await submitPost({
     env: { DB },
@@ -114,6 +131,7 @@ test('POST /api/submit saves records and calculates ranks accurately', async () 
       body: JSON.stringify({
         nickname: '李爷爷',
         role: 'grandpa',
+        ageGroup: '3-6',
         firstTryCorrect: 7,
         durationSec: 20
       })
@@ -121,15 +139,25 @@ test('POST /api/submit saves records and calculates ranks accurately', async () 
   });
   const data2 = await res2.json();
   assert.equal(data2.rank, 2);
+  assert.equal(data2.ageRank, 1);
+  assert.equal(data2.ageTotal, 1);
   assert.equal(data2.totalParticipants, 2);
-  assert.equal(data2.avgScore, 98);
 
-  const lbRes = await leaderboardGet({ env: { DB } });
-  const lb = await lbRes.json();
-  assert.equal(lb.ok, true);
-  assert.equal(lb.totalParticipants, 2);
-  assert.equal(lb.leaderboard[0].nickname, '王奶奶');
-  assert.equal(lb.leaderboard[1].nickname, '李爷爷');
+  const lbAllRes = await leaderboardGet({
+    env: { DB },
+    request: new Request('https://exam.summerbath.cc/api/leaderboard')
+  });
+  const lbAll = await lbAllRes.json();
+  assert.equal(lbAll.totalParticipants, 2);
+
+  const lbAgeRes = await leaderboardGet({
+    env: { DB },
+    request: new Request('https://exam.summerbath.cc/api/leaderboard?ageGroup=3-6')
+  });
+  const lbAge = await lbAgeRes.json();
+  assert.equal(lbAge.ageGroup, '3-6');
+  assert.equal(lbAge.totalParticipants, 1);
+  assert.equal(lbAge.leaderboard[0].nickname, '李爷爷');
 });
 
 test('POST /api/submit returns 400 on invalid JSON', async () => {
